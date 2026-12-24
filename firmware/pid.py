@@ -16,7 +16,7 @@ class PID:
         self.previous_error = None
 
     def update(self, setpoint, measurement, dt):
-        # Validasi sampling time
+
         if dt <= 0:
             raise ValueError("dt must be positive")
 
@@ -25,9 +25,9 @@ class PID:
         # Proportional
         P = self.kp * error
 
-        # Integral
-        self.integral += error * dt
-        I = self.ki * self.integral
+        # Integral candidate
+        candidate = self.integral + error * dt
+        I = self.ki * candidate
 
         # Derivative
         if self.previous_error is None:
@@ -35,10 +35,20 @@ class PID:
         else:
             D = self.kd * (error - self.previous_error) / dt
 
-        self.previous_error = error
-
         # PID output
         output = P + I + D
+
+        # Anti-windup
+        delta_i = self.ki * error * dt
+
+        upper = output > self.output_max and delta_i > 0
+        lower = output < self.output_min and delta_i < 0
+
+        # Conditional integration
+        if not (upper or lower):
+            self.integral = candidate
+
+        self.previous_error = error
 
         # Output saturation
         output = max(self.output_min,
@@ -60,3 +70,12 @@ if __name__ == "__main__":
         pid.update(50, 40, 0)
     except ValueError as error:
         print("Validation :", error)
+
+    # Pengujian anti-windup
+    test = PID(2.0, 0.5, 0.1)
+
+    for _ in range(10):
+        output = test.update(100, 0, 0.1)
+
+    print("Output setelah 10 kali   :", output)
+    print("Integral setelah 10 kali :", test.integral)
