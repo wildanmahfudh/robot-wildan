@@ -1,0 +1,14 @@
+# Automatic text normalization
+* text=auto
+
+# Source code
+*.py text eol=lf
+*.cpp text eol=lf
+*.h text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+
+# Git Large File Storage
+*.stl filter=lfs diff=lfs merge=lfs -text
+*.dae filter=lfs diff=lfs merge=lfs -text
+*.step filter=lfs diff=lfs merge=lfs -text
